@@ -1,11 +1,11 @@
 No account or sign-in is needed.
 
-How to review: complete the short onboarding and take a photo (a person should be in frame), then start the free trial on the paywall using a Sandbox account. The paywall can be closed: photos stay free, while AI check-ins, side-by-side comparisons and unwatermarked full-quality exports need a subscription. On Home, open the check-in for your photo and allow AI check-ins. The first photo gets a welcome note and tips, and doesn't assess the body. Later photos are compared with an earlier one.
+How to review: complete the short onboarding and take a photo (a person should be in frame). A paywall appears once after onboarding and can be closed: weekly photos stay free, while AI check-ins, the side-by-side comparison and unwatermarked full-quality exports need a subscription. To test the paid features, start the free trial with a Sandbox account (from that paywall, from any locked feature, or with Restore). On Home, open the check-in for your photo and allow AI check-ins. The first photo gets a welcome note and tips, and doesn't assess the body. Later photos are compared with an earlier one.
 
-AI: photos go to our server (Supabase) and to Anthropic's Claude API. The app asks for permission before anything is sent, and it can be turned off in Settings. Photos aren't stored on our server. The AI never gives scores, ratings, body fat guesses or diet advice. A photo without one adult person in it gets a request to retake. Check-ins are limited per subscription, so please avoid running many in a row.
+AI: photos go to our server (Supabase) and to Anthropic's Claude API. The app asks for permission before anything is sent, and it can be turned off in Settings. Photos aren't stored on our server. The AI never gives scores, ratings, body fat guesses or diet advice. A photo without one adult person in it gets a request to retake.
 
 The next photo opens after about 6 days, so a comparison can't be seen on the same day.
 
-New in 1.1: weight and measurement logging, a compare slider, milestone recaps, share exports and a widget. Apple Health is optional: on Home, the weight card has "Sync weight from Apple Health". The app only reads body weight, never writes to Health, and Health data stays on the device. It isn't sent to our server or to the AI.
+New in 1.2: a free tier with a closable paywall, an onboarding page showing a sample 12-week progression, optional side and back photos after the front photo, and purchase analytics through RevenueCat (the app still completes purchases with StoreKit). Apple Health remains optional and read-only, and Health data stays on the device.
 
-The people in the screenshots are AI-generated sample photos of fictional adults, not real users.
+The people in the screenshots and in the onboarding example are AI-generated sample photos of fictional adults, not real users. The onboarding example is labeled as AI-generated in the app.

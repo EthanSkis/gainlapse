@@ -62,13 +62,13 @@ Gainlapse is for adults 18 and older. It isn't medical advice.
 
 ## What's New in This Version (4000 max, only shows on an update)
 ```
-The biggest update yet.
-- Log your weight and measurements, or read weight from Apple Health, with a smoothed trend beside your photos
-- Drag to compare this week against week 1
-- Milestone recaps at one, two, three, six and twelve months
-- Share a vertical timelapse or before-and-after made for TikTok, Reels and Stories
-- A home screen and Lock Screen widget
-- Opens faster
+Gainlapse is now free to start.
+- Take your weekly photo for free, always. Your photos, reminders and photo history stay free.
+- Track front, side and back: after your front photo, the camera moves on to each angle you choose.
+- See what 12 weeks of progress can look like before your first photo.
+- Your first month unlocks your first timelapse.
+- Subscribe for AI check-ins, side-by-side comparisons and full-quality timelapses without the watermark. Free trial included.
+- Smoother onboarding and small fixes.
 ```
 
 ## URLs
