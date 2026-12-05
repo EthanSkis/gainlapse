@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+:root { --cream: #F4EADF; --ink: #120A06; }
+.card { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.k { position: absolute; left: 90px; top: 380px; font-size: 32px; }
+.big { position: absolute; left: 86px; }
+#c0 { background: var(--or); color: var(--ink); }
+#c1 { background: #0E0C0B; }
+#c2 { background: var(--cream); color: var(--ink); }
+#c3 { background: var(--or); color: var(--ink); }
+#c4 { background: #151210; }
+#c5 { background: #0E0C0B; }
+#c6 { background: var(--cream); color: var(--ink); }
+.glow { position: absolute; border-radius: 50%; pointer-events: none; }
+/* barbell */
+#bar { position: absolute; left: 90px; top: 1390px; width: 830px; height: 26px; border-radius: 13px; background: var(--ink); }
+.plate { position: absolute; background: var(--ink); border-radius: 18px; }
+/* week grid */
+.sq { position: absolute; width: 50px; height: 50px; border-radius: 12px; background: #2A2623; }
+/* days */
+.day { position: absolute; width: 132px; height: 132px; border-radius: 50%; border: 5px solid var(--ink); display: flex; align-items: center; justify-content: center; font-family: Anton; font-size: 64px; }
+#strike { position: absolute; height: 30px; background: var(--or); border-radius: 15px; transform-origin: 0 50%; }
+#xmark { position: absolute; font-family: Anton; font-size: 150px; color: var(--or); }
+/* polaroids */
+.pol { position: absolute; width: 322px; padding: 16px 16px 66px; background: #F7F1EA; border-radius: 10px; box-shadow: 0 30px 60px rgba(0,0,0,0.55); }
+.pol img { display: block; width: 290px; height: 330px; object-fit: cover; border-radius: 4px; }
+.pol span { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; color: #3a332e; font-size: 24px; }
+/* phone */
+#phoneWrap { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 1520px, transparent 1690px); }
+#phone { position: absolute; left: 225px; width: 630px; height: 1370px; border-radius: 78px; background: #050505; padding: 14px; box-shadow: 0 0 0 3px #2b2826, 0 40px 120px rgba(0,0,0,0.7), 0 0 160px rgba(255,90,31,0.22); }
+#screen { position: relative; width: 602px; height: 1342px; border-radius: 66px; overflow: hidden; }
+#screen img { width: 602px; display: block; }
+#ring { position: absolute; border: 5px solid var(--or); border-radius: 30px; box-shadow: 0 0 40px rgba(255,90,31,0.7); }
+#tag { position: absolute; padding: 12px 22px; border-radius: 14px; background: var(--or); color: var(--ink); font-family: Mono; font-weight: 700; font-size: 28px; letter-spacing: 0.08em; white-space: nowrap; }
+#lockup { position: absolute; left: 90px; top: 300px; display: flex; align-items: center; gap: 18px; }
+#lockup img { width: 62px; height: 62px; border-radius: 15px; }
+#lockup span { font-size: 30px; }
+/* end */
+.row { position: absolute; left: 90px; display: flex; align-items: center; gap: 30px; }
+.row b { width: 96px; height: 96px; border-radius: 50%; background: var(--or); color: var(--ink); display: flex; align-items: center; justify-content: center; font-family: Anton; font-size: 56px; font-weight: 400; }
+.row span { font-size: 50px; font-weight: 700; }
+</style></head>
+<body><div id="stage">
+<!-- 0 title -->
+<div id="c0" class="card">
+  <div id="t0k" class="k mono" style="top:560px;font-size:40px;font-weight:700">Your 2026</div>
+  <div id="t0a" class="big anton" style="top:610px;font-size:330px;line-height:1">Gym</div>
+  <div id="t0b" class="big anton" style="top:940px;font-size:236px;line-height:1">Wrapped</div>
+  <div id="bar"></div>
+  <div id="plates"></div>
+</div>
+<!-- 1 attendance -->
+<div id="c1" class="card">
+  <div class="glow" id="g1" style="width:1200px;height:1200px;background:radial-gradient(circle,rgba(255,90,31,.28),transparent 65%)"></div>
+  <div id="k1" class="k mono acc">01 · Attendance</div>
+  <div id="a1" class="big anton" style="top:430px;font-size:110px;line-height:1">You went</div>
+  <div id="b1" class="big anton acc" style="top:540px;font-size:440px;line-height:1">3x</div>
+  <div id="b1b" class="big anton" style="top:820px;left:520px;font-size:130px;line-height:1">a week</div>
+  <div id="grid1"></div>
+  <div id="s1" class="big" style="top:1400px;left:90px;font-size:58px;font-weight:800;width:860px;line-height:1.2"></div>
+</div>
+<!-- 2 leg day -->
+<div id="c2" class="card">
+  <div id="k2" class="k mono" style="color:#C2410C">02 · Most skipped day</div>
+  <div id="days"></div>
+  <div id="a2" class="big anton" style="top:690px;font-size:300px;line-height:1">Leg day</div>
+  <div id="strike"></div>
+  <div id="s2" class="big" style="top:1060px;left:92px;font-size:64px;font-weight:600;color:#6b5a4e">(shocker)</div>
+  <div id="st2" class="big mono" style="top:1300px;left:92px;font-size:40px;font-weight:700;line-height:1.6;letter-spacing:.06em"><div id="st2a">Chest days <span style="color:#C2410C">51</span></div><div id="st2b">Leg days&nbsp;&nbsp; <span style="color:#C2410C">3</span></div></div>
+</div>
+<!-- 3 starting monday -->
+<div id="c3" class="card">
+  <div id="k3" class="k mono" style="font-weight:700">03 · Times you said</div>
+  <div id="a3" class="big anton" style="top:440px;font-size:150px;line-height:1"></div>
+  <div id="n3" class="big anton" style="top:740px;font-size:560px;line-height:1;font-variant-numeric:tabular-nums">0</div>
+  <div id="s3" class="big" style="top:1420px;left:92px;font-size:58px;font-weight:800">this year.</div>
+</div>
+<!-- 4 photos -->
+<div id="c4" class="card">
+  <div class="glow" id="g4" style="width:1300px;height:1300px;background:radial-gradient(circle,rgba(255,90,31,.2),transparent 65%)"></div>
+  <div id="k4" class="k mono acc">04 · Progress pics taken</div>
+  <div id="a4" class="big anton" style="top:430px;font-size:150px;line-height:1"><span class="acc">4.</span> That's it.</div>
+  <div class="pol" id="p1"><img src="assets/p1.jpg"><span class="mono">Bathroom, 11pm</span></div>
+  <div class="pol" id="p2"><img src="assets/p2.jpg"><span class="mono">Gym mirror</span></div>
+  <div class="pol" id="p3"><img src="assets/p3.jpg"><span class="mono">Flash on</span></div>
+  <div class="pol" id="p4"><img src="assets/p4.jpg"><span class="mono">LED strip</span></div>
+  <div id="s4" class="big" style="top:1500px;left:90px;font-size:58px;font-weight:800;width:860px"></div>
+</div>
+<!-- 5 app -->
+<div id="c5" class="card">
+  <div class="glow" id="g5" style="width:1400px;height:1400px;background:radial-gradient(circle,rgba(255,90,31,.3),transparent 65%)"></div>
+  <div id="lockup"><img src="assets/icon.png"><span class="mono">Gainlapse</span></div>
+  <div id="a5" class="big anton" style="top:380px;font-size:112px;line-height:1.02;width:900px"></div>
+  <div id="phoneWrap"><div id="phone"><div id="screen"><img src="assets/home.png"><div id="ring"></div></div></div><div id="tag">1 photo = 1 plate</div></div>
+</div>
+<!-- 6 end -->
+<div id="c6" class="card">
+  <div id="a6" class="big anton" style="top:340px;font-size:180px;line-height:0.98;width:900px"></div>
+  <div class="row" id="r1" style="top:780px"><b>1</b><span>6 good weeks in January</span></div>
+  <div class="row" id="r2" style="top:910px"><b>2</b><span>Skipped legs (again)</span></div>
+  <div class="row" id="r3" style="top:1040px"><b>3</b><span>“Starting Monday”</span></div>
+  <div class="row" id="r4" style="top:1170px"><b>4</b><span>Cursed lighting</span></div>
+  <div id="s6" class="big" style="top:1340px;left:92px;font-size:52px;font-weight:600;color:#6b5a4e;width:900px;line-height:1.25"></div>
+</div>
+<div id="vig" style="opacity:.35"></div>
+<canvas id="grain"></canvas>
+</div>
+<script src="lib.js"></script>
+<script>
+window.FPS = 30;
+const B = 0.5; // 120 bpm
+const C = [0, 2.0, 4.5, 6.5, 9.0, 11.5, 14.5]; // card starts (all on beats)
+window.DURATION = 18.0;
+const grainF = makeGrain($('#grain'));
+words($('#s1'), '...for *6 weeks* in January.');
+words($('#a3'), '“Starting / Monday”');
+words($('#s4'), 'All in *different lighting.*');
+words($('#a5'), '2027: one *lined-up* / photo a week.');
+words($('#a6'), 'Which card / was *you?*');
+words($('#s6'), 'Comment the number. Be honest.');
+
+// plates: sizes like the icon (big to small)
+const PL = [[64, 300], [64, 300], [54, 230], [54, 230], [40, 150]];
+let px0 = 150;
+const plates = PL.map(([w, h], i) => {
+  const d = document.createElement('div'); d.className = 'plate';
+  d.style.width = w + 'px'; d.style.height = h + 'px';
+  d._x = px0; d._h = h; px0 += w + 14;
+  $('#plates').appendChild(d); return d;
+});
+// week grid 13x4
+const sqs = [];
+for (let i = 0; i < 52; i++) {
+  const s = document.createElement('div'); s.className = 'sq';
+  s.style.left = (90 + (i % 13) * 62) + 'px'; s.style.top = (1080 + Math.floor(i / 13) * 62) + 'px';
+  $('#grid1').appendChild(s); sqs.push(s);
+}
+// days
+const DN = ['M', 'T', 'W', 'T', 'F'];
+const days = DN.map((n, i) => {
+  const d = document.createElement('div'); d.className = 'day'; d.textContent = n;
+  d.style.left = (90 + i * 160) + 'px'; d.style.top = '470px';
+  $('#days').appendChild(d); return d;
+});
+const xm = document.createElement('div'); xm.id = 'xmark'; xm.textContent = '×'; $('#days').appendChild(xm);
+
+// cues
+window.CUES = [];
+C.forEach((c, i) => { if (i) window.CUES.push({ t: c, type: 'snap' }, { t: c, type: 'swish', g: 0.6 }); });
+window.CUES.push({ t: 0, type: 'whoosh' });
+plates.forEach((p, i) => window.CUES.push({ t: 0.25 + i * 0.25, type: 'pop', g: 0.9 }));
+for (let i = 0; i < 6; i++) window.CUES.push({ t: C[1] + 0.45 + i * 0.07, type: 'tick', p: 0.4 + i * 0.1 });
+window.CUES.push({ t: C[2] + 0.75, type: 'pop' }, { t: C[2] + 1.0, type: 'hit', g: 0.5 }, { t: C[2] + 1.3, type: 'tick', p: 0.9 }, { t: C[2] + 1.5, type: 'tick', p: 0.2 });
+for (let n = 1; n <= 31; n++) window.CUES.push({ t: C[3] + 0.5 + 1.5 * Math.pow(n / 31, 1.8), type: 'count', p: n / 31 });
+window.CUES.push({ t: C[3] + 2.0, type: 'pop' });
+[0.4, 0.65, 0.9, 1.15].forEach(o => window.CUES.push({ t: C[4] + o, type: 'shutter' }));
+window.CUES.push({ t: C[5], type: 'hit', g: 0.7 }, { t: C[5] + 1.55, type: 'pop' });
+[0.6, 0.85, 1.1, 1.35].forEach(o => window.CUES.push({ t: C[6] + o, type: 'pop', g: 0.8 }));
+window.CUES.push({ t: C[6] + 1.6, type: 'chime' });
+
+function cardVis(i, t) {
+  const el = $('#c' + i), a = C[i], b = i < 6 ? C[i + 1] + 0.4 : 99;
+  const on = t >= a - 0.001 && t < b;
+  el.style.visibility = on ? 'visible' : 'hidden';
+  el.style.zIndex = i + 1;
+  // entry wipe
+  const p = eo5(prog(t, a, a + 0.38));
+  const styles = [
+    () => 'none',
+    () => `circle(${(p * 150).toFixed(2)}% at 50% 55%)`,
+    () => `inset(${((1 - p) * 100).toFixed(2)}% 0 0 0)`,
+    () => `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`,
+    () => `circle(${(p * 150).toFixed(2)}% at 85% 20%)`,
+    () => `inset(0 0 ${((1 - p) * 100).toFixed(2)}% 0)`,
+    () => `inset(0 0 0 ${((1 - p) * 100).toFixed(2)}%)`,
+  ];
+  el.style.clipPath = i === 0 || p >= 1 ? 'none' : styles[i]();
+  // slight push-in of content during entry
+  return t - a;
+}
+function bump(t, at, amt = 0.04) { const d = t - at; return d < 0 ? 1 : 1 + amt * Math.exp(-d * 10) * Math.sin(Math.min(d * 30, Math.PI)); }
+
+window.render = function (t, frame) {
+  grainF(frame);
+  const beatPulse = 1 + 0.012 * Math.exp(-((t % B) * 9));
+  for (let i = 0; i < 7; i++) cardVis(i, t);
+
+  // ---- c0 title
+  {
+    const r = t;
+    fadeEl($('#t0k'), r, -0.4, null, { dur: 0.4, rise: 20 });
+    const a = eo5(prog(r, -0.6, 0.05));
+    $('#t0a').style.transform = `translateX(${(1 - a) * -120}px) scale(${beatPulse})`; $('#t0a').style.opacity = a; $('#t0a').style.transformOrigin = '0 50%';
+    const b = eo5(prog(r, -0.45, 0.2));
+    $('#t0b').style.transform = `translateX(${(1 - b) * 160}px) scale(${beatPulse})`; $('#t0b').style.opacity = b; $('#t0b').style.transformOrigin = '0 50%';
+    const bp = eo3(prog(r, -0.2, 0.3));
+    $('#bar').style.transform = `scaleX(${bp})`; $('#bar').style.transformOrigin = '0 50%';
+    plates.forEach((p, i) => {
+      const s = spring(prog(r, 0.25 + i * 0.25, 0.85 + i * 0.25), 12, 0.5);
+      p.style.left = (lerp(1100, 0, s) + p._x) + 'px';
+      p.style.top = (1403 - p._h / 2) + 'px';
+      p.style.opacity = r > 0.25 + i * 0.25 ? 1 : 0;
+    });
+  }
+  // ---- c1 attendance
+  {
+    const r = t - C[1];
+    $('#g1').style.transform = `translate(${-200 + 40 * Math.sin(t)}px, ${-300}px)`;
+    fadeEl($('#k1'), r, 0.05, null, { dur: 0.35, rise: 14 });
+    fadeEl($('#a1'), r, 0.1, null, { dur: 0.4, rise: 40 });
+    const s = spring(prog(r, 0.15, 0.85), 10, 0.45);
+    $('#b1').style.transform = `scale(${(0.55 + 0.45 * s) * beatPulse})`; $('#b1').style.transformOrigin = '0 70%'; $('#b1').style.opacity = clamp(s * 2);
+    fadeEl($('#b1b'), r, 0.3, null, { dur: 0.4, rise: 50 });
+    sqs.forEach((q, i) => {
+      const on = i < 6 && r > 0.45 + i * 0.07;
+      const ap = eo3(prog(r, 0.25 + i * 0.008, 0.45 + i * 0.008));
+      q.style.opacity = ap;
+      q.style.transform = `scale(${0.6 + 0.4 * ap})`;
+      if (on) { const k = spring(prog(r, 0.45 + i * 0.07, 0.85 + i * 0.07), 12, 0.5); q.style.background = '#FF5A1F'; q.style.transform = `scale(${0.8 + 0.2 * k})`; q.style.boxShadow = '0 0 24px rgba(255,90,31,.6)'; }
+      else { q.style.background = '#2A2623'; q.style.boxShadow = 'none'; }
+      if (!on && i >= 6 && r > 1.05) { const f = prog(r, 1.05 + (i - 6) * 0.006, 1.25 + (i - 6) * 0.006); q.style.background = `rgba(42,38,35,${1 - 0.55 * f})`; }
+    });
+    reveal($('#s1'), r, 1.0, null, { stagger: 0.07 });
+  }
+  // ---- c2 leg day
+  {
+    const r = t - C[2];
+    fadeEl($('#k2'), r, 0.05, null, { dur: 0.35, rise: 14 });
+    days.forEach((d, i) => {
+      const s = spring(prog(r, 0.08 + i * 0.05, 0.6 + i * 0.05), 11, 0.5);
+      d.style.transform = `scale(${s})`;
+      d.style.opacity = clamp(s * 2);
+      d.style.background = i === 2 ? 'transparent' : 'var(--ink)';
+      d.style.color = i === 2 ? 'var(--ink)' : 'var(--cream)';
+      d.style.borderStyle = i === 2 ? 'dashed' : 'solid';
+    });
+    const xs = spring(prog(r, 0.75, 1.2), 12, 0.45);
+    xm.style.left = (90 + 2 * 160 + 20) + 'px'; xm.style.top = '440px';
+    xm.style.opacity = r > 0.75 ? 1 : 0; xm.style.transform = `scale(${0.3 + 0.7 * xs}) rotate(${(1 - xs) * -40}deg)`;
+    const a = eo5(prog(r, 0.2, 0.6));
+    $('#a2').style.opacity = a; $('#a2').style.transform = `translateY(${(1 - a) * 80}px) scale(${bump(t, C[2] + 1.0, 0.05)})`; $('#a2').style.transformOrigin = '0 50%';
+    const st = eio3(prog(r, 1.0, 1.25));
+    const sk = $('#strike'); sk.style.left = '70px'; sk.style.top = '835px'; sk.style.width = '880px';
+    sk.style.transform = `scaleX(${st}) rotate(-3deg)`;
+    fadeEl($('#s2'), r, 1.15, null, { dur: 0.35, rise: 20 });
+    fadeEl($('#st2a'), r, 1.3, null, { dur: 0.3, rise: 20 });
+    fadeEl($('#st2b'), r, 1.5, null, { dur: 0.3, rise: 20 });
+  }
+  // ---- c3 starting monday
+  {
+    const r = t - C[3];
+    fadeEl($('#k3'), r, 0.05, null, { dur: 0.35, rise: 14 });
+    reveal($('#a3'), r, 0.05, null, { stagger: 0.09 });
+    // counter
+    let n = 0;
+    for (let i = 1; i <= 31; i++) if (r >= 0.5 + 1.5 * Math.pow(i / 31, 1.8)) n = i;
+    const n3 = $('#n3');
+    n3.textContent = n;
+    const land = r - 2.0;
+    n3.style.transform = `scale(${land > 0 ? 1 + 0.08 * Math.exp(-land * 7) * Math.cos(land * 20) : 0.92 + 0.08 * eo3(prog(r, 0.4, 0.7))})`;
+    n3.style.transformOrigin = '0 80%';
+    n3.style.opacity = eo3(prog(r, 0.35, 0.55));
+    fadeEl($('#s3'), r, 2.05, null, { dur: 0.3, rise: 20 });
+  }
+  // ---- c4 photos
+  {
+    const r = t - C[4];
+    $('#g4').style.transform = `translate(${-100}px, ${400 + 40 * Math.sin(t)}px)`;
+    fadeEl($('#k4'), r, 0.05, null, { dur: 0.35, rise: 14 });
+    fadeEl($('#a4'), r, 0.08, null, { dur: 0.4, rise: 40 });
+    const pos = [[120, 630, -6], [510, 610, 5], [140, 1065, 4], [520, 1045, -5]];
+    [1, 2, 3, 4].forEach((k, i) => {
+      const el = $('#p' + k);
+      const s = spring(prog(r, 0.4 + i * 0.25, 1.1 + i * 0.25), 10, 0.5);
+      const [x, y, rot] = pos[i];
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.style.opacity = r > 0.4 + i * 0.25 ? 1 : 0;
+      el.style.transform = `translateY(${(1 - s) * -260}px) rotate(${rot + (1 - s) * (i % 2 ? 20 : -20)}deg) scale(${1.25 - 0.25 * s})`;
+      // flash on drop
+      const f = Math.exp(-Math.max(0, r - 0.4 - i * 0.25) * 12);
+      el.style.filter = r > 0.4 + i * 0.25 ? `brightness(${1 + 1.2 * f})` : 'none';
+    });
+    reveal($('#s4'), r, 1.45, null, { stagger: 0.07 });
+  }
+  // ---- c5 app
+  {
+    const r = t - C[5];
+    $('#g5').style.transform = `translate(${-160 + 50 * Math.sin(t * 0.8)}px, ${300}px)`;
+    fadeEl($('#lockup'), r, 0.1, null, { dur: 0.35, rise: 14 });
+    reveal($('#a5'), r, 0.12, null, { stagger: 0.06 });
+    const pin = eo5(prog(r, 0.25, 1.1));
+    $('#phone').style.top = lerp(1950, 640, pin) + 'px';
+    $('#phone').style.transform = `rotate(${(1 - pin) * 7}deg)`;
+    const k = 602 / 1206;
+    // plate row in home.png at y 1146..1330 (x 50..1153)
+    const rp = eo3(prog(r, 1.5, 1.85));
+    const ring = $('#ring');
+    ring.style.left = (40 * k) + 'px'; ring.style.width = (1126 * k) + 'px';
+    ring.style.top = (1132 * k) + 'px'; ring.style.height = (210 * k) + 'px';
+    ring.style.opacity = rp; ring.style.transform = `scale(${1.12 - 0.12 * rp})`;
+    const tg = spring(prog(r, 1.6, 2.2), 10, 0.5);
+    const tag = $('#tag'); tag.style.left = '560px'; tag.style.top = (640 + 14 + 1132 * k - 84) + 'px';
+    tag.style.opacity = clamp(tg); tag.style.transform = `scale(${0.6 + 0.4 * tg})`;
+  }
+  // ---- c6 end
+  {
+    const r = t - C[6];
+    reveal($('#a6'), r, 0.08, null, { stagger: 0.08, rise: 60 });
+    [1, 2, 3, 4].forEach((k, i) => {
+      const s = spring(prog(r, 0.6 + i * 0.25, 1.2 + i * 0.25), 10, 0.5);
+      const el = $('#r' + k);
+      el.style.opacity = clamp(s * 1.5); el.style.transform = `translateX(${(1 - s) * -80}px)`;
+    });
+    reveal($('#s6'), r, 1.7, null, { stagger: 0.05 });
+  }
+};
+window.ready = true;
+window.render(0, 0);
+</script></body></html>

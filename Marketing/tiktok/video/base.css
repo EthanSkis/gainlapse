@@ -1,0 +1,20 @@
+@font-face { font-family: Anton; src: url(fonts/anton.woff2); }
+@font-face { font-family: Mono; src: url(fonts/mono.woff2); font-weight: 500; }
+@font-face { font-family: Mono; src: url(fonts/mono-bold.woff2); font-weight: 700; }
+@font-face { font-family: InterV; src: url(fonts/Inter-Medium.otf); font-weight: 500; }
+@font-face { font-family: InterV; src: url(fonts/Inter-SemiBold.otf); font-weight: 600; }
+@font-face { font-family: InterV; src: url(fonts/Inter-Bold.otf); font-weight: 700; }
+@font-face { font-family: InterV; src: url(fonts/Inter-ExtraBold.otf); font-weight: 800; }
+:root { --or: #FF5A1F; --bg: #0E0C0B; --card: #1C1A18; --mute: #CFC6BF; --red: #FF4B3E; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+body { font-family: InterV, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; inset: 0; overflow: hidden; }
+.abs { position: absolute; }
+.w { display: inline-block; will-change: transform, opacity, filter; }
+.acc { color: var(--or); }
+.anton { font-family: Anton, sans-serif; text-transform: uppercase; letter-spacing: 0.005em; }
+.mono { font-family: Mono, monospace; font-weight: 500; text-transform: uppercase; letter-spacing: 0.16em; }
+#grain { position: absolute; inset: 0; width: 1080px; height: 1920px; opacity: 0.075; mix-blend-mode: overlay; pointer-events: none; image-rendering: pixelated; z-index: 50; }
+#vig { position: absolute; inset: 0; z-index: 49; pointer-events: none;
+  background: radial-gradient(ellipse 120% 85% at 50% 45%, transparent 55%, rgba(0,0,0,0.55) 100%); }

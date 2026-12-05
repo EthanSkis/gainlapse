@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#glowA, #glowB { position: absolute; border-radius: 50%; pointer-events: none; }
+#glowA { width: 1300px; height: 1300px; background: radial-gradient(circle, rgba(255,90,31,0.30) 0%, rgba(255,90,31,0.10) 38%, transparent 68%); }
+#glowB { width: 1500px; height: 1500px; background: radial-gradient(circle, rgba(150,45,12,0.36) 0%, rgba(120,35,10,0.12) 40%, transparent 70%); }
+#kicker { left: 90px; top: 300px; font-size: 30px; color: var(--or); }
+.head { left: 90px; top: 352px; width: 900px; font-size: 108px; line-height: 1.02; }
+#readout { left: 90px; top: 720px; width: 830px; height: 190px; }
+#rlabel { font-size: 26px; color: #A79D95; }
+#rnum { position: absolute; left: -4px; top: 34px; font-size: 150px; line-height: 1; font-family: Anton; font-variant-numeric: tabular-nums; }
+#runit { font-family: InterV; font-weight: 700; font-size: 44px; color: #A79D95; margin-left: 14px; }
+#chip { position: absolute; top: 74px; right: 0; padding: 14px 26px; border-radius: 999px; font-family: Mono; font-weight: 700; font-size: 40px; letter-spacing: 0.02em; }
+#chart { left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+.pill { position: absolute; padding: 10px 20px; border-radius: 16px; background: var(--red); color: #fff; font-family: Mono; font-weight: 700; font-size: 32px; letter-spacing: 0.02em; white-space: nowrap; box-shadow: 0 10px 40px rgba(255,75,62,0.45); transform-origin: 50% 100%; }
+#sub { left: 90px; top: 1556px; width: 800px; font-size: 42px; line-height: 1.3; font-weight: 600; color: var(--mute); }
+#phoneWrap { left: 0; top: 0; width: 1080px; height: 1920px; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 1500px, transparent 1680px); }
+#phone { position: absolute; left: 225px; width: 630px; height: 1370px; border-radius: 78px; background: #050505; padding: 14px; box-shadow: 0 0 0 3px #2b2826, 0 40px 120px rgba(0,0,0,0.7), 0 0 160px rgba(255,90,31,0.18); }
+#screen { position: relative; width: 602px; height: 1342px; border-radius: 66px; overflow: hidden; background: #000; }
+#scrollImg { position: absolute; left: 0; top: 0; width: 602px; }
+#ring { position: absolute; border: 5px solid var(--or); border-radius: 26px; box-shadow: 0 0 40px rgba(255,90,31,0.6); }
+#tag { position: absolute; padding: 12px 22px; border-radius: 14px; background: var(--or); color: #120a06; font-family: Mono; font-weight: 700; font-size: 28px; letter-spacing: 0.08em; white-space: nowrap; }
+#lockup { left: 90px; top: 290px; display: flex; align-items: center; gap: 18px; }
+#lockup img { width: 62px; height: 62px; border-radius: 15px; }
+#lockup span { font-size: 30px; color: #fff; }
+#rule { left: 90px; top: 520px; width: 900px; font-size: 168px; line-height: 0.98; }
+#ruleK { left: 90px; top: 450px; font-size: 30px; color: var(--or); }
+#q { left: 90px; top: 1210px; width: 880px; padding: 44px 48px; border-radius: 36px; background: rgba(28,26,24,0.92); border: 2px solid rgba(255,90,31,0.55); box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+#q .a { font-size: 52px; font-weight: 800; line-height: 1.15; }
+#q .b { margin-top: 16px; font-size: 40px; font-weight: 500; color: var(--mute); line-height: 1.3; }
+</style></head>
+<body><div id="stage">
+  <div id="glowA" class="abs"></div><div id="glowB" class="abs"></div>
+  <div id="world" class="abs" style="inset:0">
+    <div id="kicker" class="abs mono"></div>
+    <div id="h1" class="abs head anton"></div>
+    <div id="h2" class="abs head anton"></div>
+    <div id="h3" class="abs head anton"></div>
+    <div id="h4" class="abs head anton"></div>
+    <div id="lockup" class="abs"><img src="assets/icon.png"><span class="mono">Gainlapse</span></div>
+    <div id="readout" class="abs">
+      <div id="rlabel" class="mono"></div>
+      <div id="rnum"><span id="rval">186.5</span><span id="runit">LB</span></div>
+      <div id="chip"></div>
+    </div>
+    <svg id="chart" class="abs" viewBox="0 0 1080 1920">
+      <defs>
+        <linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FF5A1F" stop-opacity="0.42"/>
+          <stop offset="1" stop-color="#FF5A1F" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <clipPath id="clipT"><rect id="clipRect" x="0" y="0" width="0" height="1920"/></clipPath>
+      </defs>
+      <g id="grid"></g>
+      <path id="area" fill="url(#fillg)" clip-path="url(#clipT)"/>
+      <polyline id="zig" fill="none" stroke="#6B625B" stroke-width="3" stroke-linejoin="round"/>
+      <g id="dots"></g>
+      <path id="trend" fill="none" stroke="#FF5A1F" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+      <circle id="tip" r="15" fill="#FF5A1F"/>
+      <circle id="cur" r="14" fill="#fff"/>
+      <circle id="curRing" r="14" fill="none" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <div id="pill1" class="pill">+3.2 LB?!</div>
+    <div id="pill2" class="pill">+2.6 LB?!</div>
+    <div id="sub" class="abs"></div>
+    <div id="phoneWrap" class="abs">
+      <div id="phone"><div id="screen"><img id="scrollImg" src="assets/scroll.png"><div id="ring"></div></div></div>
+      <div id="tag">7-DAY TREND</div>
+    </div>
+    <div id="ruleK" class="abs mono">The rule</div>
+    <div id="rule" class="abs anton"></div>
+    <div id="q" class="abs"><div class="a">How often do you weigh in?</div><div class="b">Daily, weekly, or never? Tell me below.</div></div>
+  </div>
+  <div id="vig"></div>
+  <canvas id="grain"></canvas>
+</div>
+<script src="lib.js"></script>
+<script>
+window.FPS = 30; window.DURATION = 20.0;
+const R = [186.5,185.6,186.5,185.0,185.7,186.2,184.7,184.0,187.2,185.7,184.3,185.0,183.5,184.6,183.8,184.6,182.9,183.7,184.1,182.9,182.2,184.8,183.9,182.5,182.9,181.9,182.8,181.9,182.2,181.8];
+const A = R.map((_, d) => { const w = R.slice(Math.max(0, d - 6), d + 1); return w.reduce((a, b) => a + b, 0) / w.length; });
+const SPK = [8, 21];
+// chart geometry
+const X0 = 110, X1 = 830, Y0 = 990, Y1 = 1470, LO = 181, HI = 188;
+const px = d => X0 + (X1 - X0) * d / 29;
+const py = v => Y1 - (Y1 - Y0) * (v - LO) / (HI - LO);
+// timeline
+const T = d => 0.2 + 0.17 * d + (d > 8 ? 0.7 : 0) + (d > 21 ? 0.7 : 0);
+const PLOT_END = T(29);
+const S2 = 7.0, DRAW0 = 7.45, DRAW1 = 9.35, S3 = 12.0, S4 = 16.0;
+
+const svgNS = 'http://www.w3.org/2000/svg';
+const grid = $('#grid');
+[182, 184, 186, 188].forEach(v => {
+  const l = document.createElementNS(svgNS, 'line');
+  l.setAttribute('x1', X0 - 20); l.setAttribute('x2', X1 + 10); l.setAttribute('y1', py(v)); l.setAttribute('y2', py(v));
+  l.setAttribute('stroke', 'rgba(255,255,255,0.09)'); l.setAttribute('stroke-width', 2); grid.appendChild(l);
+  const tx = document.createElementNS(svgNS, 'text');
+  tx.setAttribute('x', X1 + 26); tx.setAttribute('y', py(v) + 9); tx.setAttribute('fill', '#8C827A');
+  tx.setAttribute('font-family', 'Mono'); tx.setAttribute('font-size', 26); tx.textContent = v; grid.appendChild(tx);
+});
+[['DAY 1', 0], ['DAY 15', 14], ['DAY 30', 29]].forEach(([s, d]) => {
+  const tx = document.createElementNS(svgNS, 'text');
+  tx.setAttribute('x', px(d)); tx.setAttribute('y', Y1 + 50); tx.setAttribute('fill', '#8C827A'); tx.setAttribute('text-anchor', d === 0 ? 'start' : d === 29 ? 'end' : 'middle');
+  tx.setAttribute('font-family', 'Mono'); tx.setAttribute('font-size', 24); tx.setAttribute('letter-spacing', '3'); tx.textContent = s; grid.appendChild(tx);
+});
+const dots = R.map((v, d) => {
+  const c = document.createElementNS(svgNS, 'circle');
+  c.setAttribute('cx', px(d)); c.setAttribute('cy', py(v)); c.setAttribute('r', 9);
+  $('#dots').appendChild(c); return c;
+});
+const trendPts = A.map((v, d) => [px(d), py(v)]);
+const trendD = smoothPath(trendPts, 0.9);
+$('#trend').setAttribute('d', trendD);
+$('#area').setAttribute('d', trendD + ` L${px(29)},${Y1} L${px(0)},${Y1} Z`);
+const trendLen = $('#trend').getTotalLength();
+$('#trend').style.strokeDasharray = trendLen;
+
+words($('#h1'), 'This person lost *4\u00a0lb* this month.');
+words($('#h2'), 'The scale said they *gained.* Twice.');
+words($('#h3'), 'Here’s what *actually* happened.');
+words($('#h4'), 'One photo a week. / The *7-day trend.* / Not the daily noise.');
+words($('#rule'), 'Judge the *week,* not the day.');
+words($('#sub'), 'Water, salt, carbs and sleep can swing your weight 2 to 5 lb in a single day.');
+const grainF = makeGrain($('#grain'));
+
+// sound cues for the audio builder
+window.CUES = [];
+R.forEach((v, d) => window.CUES.push({ t: T(d), type: SPK.includes(d) ? 'alarm' : 'tick', p: (v - LO) / (HI - LO) }));
+window.CUES.push({ t: 0, type: 'whoosh' }, { t: 3.25, type: 'swish' }, { t: S2, type: 'swish' },
+  { t: DRAW0, type: 'riser', d: DRAW1 - DRAW0 }, { t: DRAW1, type: 'chime' }, { t: S3, type: 'whoosh' }, { t: S3 + 1.55, type: 'swish' },
+  { t: S3 + 2.45, type: 'pop' }, { t: S4, type: 'whoosh' }, { t: S4 + 0.1, type: 'hit' }, { t: S4 + 1.3, type: 'pop' });
+
+function shakeAt(t) {
+  let x = 0, y = 0;
+  SPK.forEach((d, k) => {
+    const dt = t - T(d);
+    if (dt >= 0 && dt < 0.45) { const a = 14 * Math.exp(-dt * 9); x += a * (rnd(Math.floor(t * 60) + k) - 0.5) * 2; y += a * (rnd(Math.floor(t * 60) + 77 + k) - 0.5) * 2; }
+  });
+  return [x, y];
+}
+
+window.render = function (t, frame) {
+  grainF(frame);
+  $('#glowA').style.transform = `translate(${380 + 90 * Math.sin(t * 0.35)}px, ${-380 + 70 * Math.cos(t * 0.27)}px)`;
+  $('#glowB').style.transform = `translate(${-620 + 60 * Math.cos(t * 0.3)}px, ${900 + 80 * Math.sin(t * 0.22)}px)`;
+  const zoom = 1 + 0.018 * Math.sin(Math.min(t, 20) / 20 * Math.PI);
+  const [sx, sy] = shakeAt(t);
+  $('#world').style.transform = `translate(${sx}px, ${sy}px) scale(${zoom})`;
+
+  // headlines + kicker
+  const kick = t < S2 ? '30 days of weigh-ins' : t < S3 ? '7-day average' : '';
+  $('#kicker').textContent = kick;
+  fadeEl($('#kicker'), t, -0.3, S3 - 0.3, { dur: 0.3, rise: 10 });
+  reveal($('#h1'), t, -0.5, 3.1);
+  reveal($('#h2'), t, 3.25, S2 - 0.25);
+  reveal($('#h3'), t, S2, S3 - 0.3);
+  reveal($('#h4'), t, S3 + 0.25, S4 - 0.3);
+  fadeEl($('#lockup'), t, S3 + 0.1, S4 - 0.3, { rise: 14 });
+
+  // plotted count (fractional for smooth line growth)
+  let shown = -1;
+  for (let d = 0; d < 30; d++) if (t >= T(d)) shown = d;
+  const dim = 1 - 0.68 * eio3(prog(t, S2, S2 + 0.6));
+  const outP = eio3(prog(t, S3 - 0.35, S3 + 0.25));
+  const chartO = 1 - outP;
+  $('#chart').style.opacity = chartO;
+  $('#chart').style.transform = `translateY(${-outP * 60}px)`;
+
+  dots.forEach((c, d) => {
+    const dt = t - T(d);
+    if (dt < 0) { c.setAttribute('r', 0); return; }
+    const sp = spring(prog(dt, 0, 0.6), 10, 0.45);
+    const spike = SPK.includes(d);
+    c.setAttribute('r', (spike ? 12 : 9) * sp);
+    c.setAttribute('fill', spike ? '#FF4B3E' : '#A0968E');
+    c.style.opacity = (d === shown && t < S2 ? 1 : dim).toFixed(3);
+  });
+  // zig-zag line up to current point, with the last segment growing
+  if (shown >= 0) {
+    const pts = [];
+    for (let d = 0; d <= shown; d++) pts.push([px(d), py(R[d])]);
+    if (shown < 29) {
+      const g = eo3(prog(t, T(shown + 1) - 0.12, T(shown + 1)));
+      if (g > 0) pts.push([lerp(px(shown), px(shown + 1), g), lerp(py(R[shown]), py(R[shown + 1]), g)]);
+    }
+    $('#zig').setAttribute('points', pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' '));
+    $('#zig').style.opacity = (0.9 * dim).toFixed(3);
+    const cx = px(shown), cy = py(R[shown]);
+    const curO = t < S2 ? 1 - prog(t, S2 - 0.3, S2) : 0;
+    ['#cur', '#curRing'].forEach(s => { $(s).setAttribute('cx', cx); $(s).setAttribute('cy', cy); });
+    $('#cur').style.opacity = curO;
+    $('#cur').setAttribute('fill', SPK.includes(shown) ? '#FF4B3E' : '#fff');
+    const rp = prog(t - T(shown), 0, 0.5);
+    $('#curRing').setAttribute('r', 14 + 34 * eo3(rp));
+    $('#curRing').style.opacity = (curO * (1 - rp) * 0.8).toFixed(3);
+    $('#curRing').setAttribute('stroke', SPK.includes(shown) ? '#FF4B3E' : '#fff');
+  } else { $('#zig').setAttribute('points', ''); $('#cur').style.opacity = 0; $('#curRing').style.opacity = 0; }
+
+  // spike pills
+  [[ '#pill1', 8 ], [ '#pill2', 21 ]].forEach(([s, d]) => {
+    const el = $(s);
+    const a = t - T(d);
+    const pin = spring(prog(a, 0, 0.7), 11, 0.38);
+    const out = eio3(prog(t, S2, S2 + 0.4));
+    const o = a < 0 ? 0 : clamp(prog(a, 0, 0.12)) * (1 - out);
+    el.style.visibility = o > 0 ? 'visible' : 'hidden';
+    el.style.opacity = o * chartO;
+    el.style.left = (px(d) - 100) + 'px';
+    el.style.top = (py(R[d]) - 96) + 'px';
+    el.style.transform = `scale(${0.4 + 0.6 * pin}) rotate(${(d === 8 ? -4 : 3) * (1 - out)}deg)`;
+  });
+
+  // trend line draw
+  const dp = eio3(prog(t, DRAW0, DRAW1));
+  $('#trend').style.strokeDashoffset = trendLen * (1 - dp);
+  $('#trend').style.opacity = dp > 0 ? 1 : 0;
+  $('#clipRect').setAttribute('width', X0 + (X1 - X0) * dp + 2);
+  $('#area').style.opacity = dp > 0 ? 0.9 : 0;
+  // tip dot on the drawing end
+  if (dp > 0 && dp < 1) {
+    const p = $('#trend').getPointAtLength(trendLen * dp);
+    $('#tip').setAttribute('cx', p.x); $('#tip').setAttribute('cy', p.y); $('#tip').style.opacity = 1;
+  } else if (dp >= 1) {
+    $('#tip').setAttribute('cx', px(29)); $('#tip').setAttribute('cy', py(A[29]));
+    $('#tip').setAttribute('r', 15 + 3 * Math.sin(t * 5)); $('#tip').style.opacity = 1;
+  } else $('#tip').style.opacity = 0;
+
+  // readout
+  const rd = $('#readout');
+  fadeEl(rd, t, -0.3, S3 - 0.35, { dur: 0.35, rise: 20 });
+  const chip = $('#chip');
+  if (t < S2) {
+    const d = Math.max(0, shown);
+    $('#rlabel').textContent = `Day ${String(d + 1).padStart(2, '0')}  ·  scale`;
+    $('#rval').textContent = R[d].toFixed(1);
+    const isSpk = SPK.includes(d) && t - T(d) < 1.2;
+    $('#rval').style.color = isSpk ? '#FF4B3E' : '#fff';
+    const delta = d > 0 ? R[d] - R[d - 1] : 0;
+    chip.textContent = d === 0 ? 'START' : (delta > 0 ? '+' : '−') + Math.abs(delta).toFixed(1);
+    chip.style.background = delta > 0.05 ? '#FF4B3E' : '#2A2623';
+    chip.style.color = delta > 0.05 ? '#fff' : '#CFC6BF';
+    const pp = spring(prog(t - T(d), 0, 0.5), 12, 0.5);
+    chip.style.transform = `scale(${0.85 + 0.15 * pp})`;
+    rd.querySelector('#rnum').style.transform = `scale(${SPK.includes(d) ? 1 + 0.06 * (1 - eo3(prog(t - T(d), 0, 0.5))) : 1})`;
+    rd.querySelector('#rnum').style.transformOrigin = '0% 60%';
+  } else {
+    $('#rlabel').textContent = '7-day average';
+    const v = lerp(A[0], A[29], dp);
+    $('#rval').textContent = v.toFixed(1);
+    $('#rval').style.color = '#fff';
+    const done = prog(t, DRAW1, DRAW1 + 0.5);
+    const v2 = (A[29] - A[0]) * dp;
+    chip.textContent = '−' + Math.abs(v2).toFixed(1) + ' LB';
+    chip.style.background = done > 0 ? '#FF5A1F' : '#2A2623';
+    chip.style.color = done > 0 ? '#120a06' : '#CFC6BF';
+    chip.style.transform = `scale(${1 + 0.12 * Math.sin(Math.PI * done)})`;
+  }
+
+  reveal($('#sub'), t, 8.3, S3 - 0.35, { stagger: 0.03, rise: 24 });
+
+  // phone (app beat)
+  const pin = t < S3 ? 0 : eo5(prog(t, S3 + 0.15, S3 + 1.05));
+  const pout = eio3(prog(t, S4 - 0.35, S4 + 0.25));
+  const phone = $('#phone');
+  $('#phoneWrap').style.visibility = pin > 0 && pout < 1 ? 'visible' : 'hidden';
+  phone.style.top = (lerp(1950, 760, pin) + pout * 700) + 'px';
+  phone.style.transform = `rotate(${(1 - pin) * 6}deg) scale(${0.94 + 0.06 * pin})`;
+  phone.style.opacity = 1 - pout;
+  const k = 602 / 1206;
+  const scroll = eio3(prog(t, S3 + 1.4, S3 + 2.4)) * 1120;
+  $('#scrollImg').style.transform = `translateY(${-scroll * k}px)`;
+  // highlight ring around the chart in the capture (stitched y 2145..2460)
+  const ringP = eo3(prog(t, S3 + 2.45, S3 + 2.85));
+  const ring = $('#ring');
+  ring.style.left = (80 * k) + 'px'; ring.style.width = ((1125 - 80) * k) + 'px';
+  ring.style.top = ((2105 - scroll) * k) + 'px'; ring.style.height = ((2490 - 2105) * k) + 'px';
+  ring.style.opacity = ringP * (1 - pout);
+  ring.style.transform = `scale(${1.15 - 0.15 * ringP})`;
+  const tag = $('#tag');
+  const tagP = spring(prog(t, S3 + 2.65, S3 + 3.3), 10, 0.5);
+  tag.style.opacity = clamp(tagP) * (1 - pout);
+  tag.style.left = '640px';
+  tag.style.top = (760 + 14 + (2105 - scroll) * k - 70) + 'px';
+  tag.style.transform = `scale(${0.6 + 0.4 * tagP})`;
+
+  // rule + question
+  fadeEl($('#ruleK'), t, S4 + 0.05, null, { dur: 0.4, rise: 12 });
+  reveal($('#rule'), t, S4 + 0.1, null, { stagger: 0.08, dur: 0.55, rise: 70 });
+  const qp = spring(prog(t, S4 + 1.3, S4 + 2.1), 9, 0.55);
+  const q = $('#q');
+  q.style.visibility = t > S4 + 1.3 ? 'visible' : 'hidden';
+  q.style.opacity = clamp(qp * 1.4);
+  q.style.transform = `translateY(${(1 - qp) * 120}px)`;
+};
+window.ready = true;
+window.render(0, 0);
+</script></body></html>
