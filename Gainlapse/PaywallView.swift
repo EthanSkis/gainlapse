@@ -67,10 +67,12 @@ struct PaywallView: View {
 
     private var selectedPlan: Plan? { plans.first { $0.id == selectedID } }
     private var isFirstWeek: Bool { store.photos.count <= 1 }
+    /// True once the free starting-point check-in has been read, which the intro paywall follows during onboarding.
+    private var hasFirstCheckIn: Bool { store.photos.contains { $0.checkIn != nil } }
 
     private var stampText: String {
         switch context {
-        case .intro: isFirstWeek ? "Week 1 locked in" : "Your photos are safe"
+        case .intro: hasFirstCheckIn ? "Your first check-in is saved" : isFirstWeek ? "Week 1 locked in" : "Your photos are safe"
         case .timelapseReady: "\(store.photoWeekCount) weeks of photos"
         case .feature: "Your photos are always free"
         }
@@ -78,7 +80,7 @@ struct PaywallView: View {
 
     private var headline: String {
         switch context {
-        case .intro: isFirstWeek ? "SEE EVERY GAIN, NOT JUST PHOTOS" : "PICK UP WHERE YOU LEFT OFF"
+        case .intro: hasFirstCheckIn ? "GET A CHECK-IN EVERY WEEK" : isFirstWeek ? "SEE EVERY GAIN, NOT JUST PHOTOS" : "PICK UP WHERE YOU LEFT OFF"
         case .timelapseReady: "YOUR FIRST TIMELAPSE IS READY"
         case .feature: "GET THE FULL PICTURE"
         }

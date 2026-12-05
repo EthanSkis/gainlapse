@@ -2,8 +2,9 @@
 // Receives one or two progress photos, asks Claude for short feedback and returns it.
 // Photos are held in memory for this request only: never stored and never logged.
 //
-// Only active subscribers get through: the app sends Apple's signed transaction, which is
-// verified here, and each subscription has a limit on check-ins.
+// Active subscribers send Apple's signed transaction, which is verified here, and each
+// subscription has a limit on check-ins. Without a subscription, only the starting-point
+// check-in (one photo, nothing to compare) is allowed, capped per network and per day overall.
 //
 // Required secret: ANTHROPIC_API_KEY
 // Provided by Supabase: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
@@ -19,6 +20,10 @@ const EXPIRY_GRACE_MS = 60 * 60 * 1000;
 const LIMIT_PER_WINDOW = 5;
 const LIMIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const USAGE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+// Free starting-point check-ins. The per-network cap stops reinstall farming; the daily cap bounds the AI bill.
+const FREE_LIMIT_PER_NETWORK = 5;
+const FREE_LIMIT_PER_DAY = 300;
+const FREE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 // Apple Root CA - G3. SHA-256 fingerprint 63:34:3A:BF:B8:9A:6A:03:EB:B5:7E:9B:3F:5F:A7:BE:7C:4F:5C:75:6F:30:17:B3:A8:C4:88:C3:65:3E:91:79
 const APPLE_ROOT_G3 =
@@ -180,7 +185,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const subscriber = await verifiedSubscriber(signed_transaction);
-  if (!subscriber) return json({ error: "subscription_required" }, 402);
+  if (!subscriber) {
+    // A comparison always needs a subscription; a first photo on its own gets one free check-in.
+    if (previous) return json({ error: "subscription_required" }, 402);
+    return await freeStartingCheckIn(req, { goal, pose, week, current, previous: null, weight_trend: null });
+  }
 
   // Test builds (Xcode and TestFlight) can only buy sandbox subscriptions, so they skip the weekly limit.
   // App Store customers always have Production subscriptions and keep it.
@@ -221,6 +230,54 @@ Deno.serve(async (req: Request) => {
 
   return await checkIn({ goal, pose, week, current, previous, weight_trend }, release);
 });
+
+/// The starting-point check-in for someone without a subscription: the day-0 look at what paid check-ins are like.
+/// Claims a slot for their network and one for the day, and hands both back if the AI call fails.
+async function freeStartingCheckIn(
+  req: Request,
+  input: { goal: string; pose: string; week: number; current: string; previous: null; weight_trend: null },
+): Promise<Response> {
+  const supabaseURL = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseURL || !serviceKey) {
+    console.error("Supabase environment is not set");
+    return json({ error: "server_not_configured" }, 500);
+  }
+  const db = createClient(supabaseURL, serviceKey, { auth: { persistSession: false } });
+  // Only a hash of the address is stored, and only to count; it's deleted with the other usage rows.
+  const address = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const networkHash = await sha256(`free-network:${address}`);
+  const dayHash = await sha256("free-all");
+
+  const claim = await db.from("check_in_usage")
+    .insert([{ subject_hash: networkHash }, { subject_hash: dayHash }])
+    .select("id");
+  if (claim.error || !claim.data) {
+    console.error("free usage insert failed");
+    return json({ error: "try_again" }, 503);
+  }
+  const ids = claim.data.map((row: { id: unknown }) => row.id);
+  const release = async () => {
+    await db.from("check_in_usage").delete().in("id", ids);
+  };
+  const since = new Date(Date.now() - FREE_WINDOW_MS).toISOString();
+  const [network, day] = await Promise.all([
+    db.from("check_in_usage").select("id", { count: "exact", head: true })
+      .eq("subject_hash", networkHash).gte("created_at", since),
+    db.from("check_in_usage").select("id", { count: "exact", head: true })
+      .eq("subject_hash", dayHash).gte("created_at", since),
+  ]);
+  if (network.error || day.error) {
+    await release();
+    console.error("free usage count failed");
+    return json({ error: "try_again" }, 503);
+  }
+  if ((network.count ?? 0) > FREE_LIMIT_PER_NETWORK || (day.count ?? 0) > FREE_LIMIT_PER_DAY) {
+    await release();
+    return json({ error: "limit_reached" }, 429);
+  }
+  return await checkIn(input, release);
+}
 
 /// Asks Claude for the check-in. `release` hands back the usage slot when the AI call fails.
 async function checkIn(

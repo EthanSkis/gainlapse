@@ -473,10 +473,23 @@ final class ProgressStore {
     /// The latest photo for the ghost overlay in the camera.
     func ghostPhoto(for pose: Pose) -> ProgressPhoto? { photos.last { $0.pose == pose } }
 
-    /// A photo gets a check-in if there's an earlier one to compare, or if it's the very first photo.
+    /// A photo gets a check-in if there's an earlier one to compare, or if it's from the first week.
     func canCheckIn(_ photo: ProgressPhoto) -> Bool {
         guard weekCheckIn(for: photo) == nil else { return false }
-        return comparison(for: photo) != nil || photo.id == photos.first?.id
+        return comparison(for: photo) != nil || isStartingPhoto(photo)
+    }
+
+    /// A photo from the first week with nothing earlier to compare. Matched by week rather than by
+    /// being the first photo, so a retaken front photo still counts after side and back were taken.
+    func isStartingPhoto(_ photo: ProgressPhoto) -> Bool {
+        guard let first = photos.first else { return false }
+        return comparison(for: photo) == nil && periodStart(containing: photo.date) == periodStart(containing: first.date)
+    }
+
+    /// The very first photo's starting-point check-in is free, so new users see what a check-in is like on day 0.
+    /// Every later check-in compares two photos and needs a subscription.
+    func isFreeStartingCheckIn(_ photo: ProgressPhoto) -> Bool {
+        isStartingPhoto(photo)
     }
 
     /// The check-in already saved for the week this photo belongs to, on any pose.

@@ -4,6 +4,8 @@ struct CheckInView: View {
     let photo: ProgressPhoto
     /// Called when the AI can't use this photo and the user chooses to take it again.
     var onRetake: (Pose) -> Void = { _ in }
+    /// Called instead of dismiss when the user is done, such as at the end of onboarding.
+    var onClose: (() -> Void)?
 
     @Environment(ProgressStore.self) private var store
     @Environment(Subscriptions.self) private var subscriptions
@@ -21,6 +23,12 @@ struct CheckInView: View {
     private var current: ProgressPhoto { store.photos.first { $0.id == photo.id } ?? photo }
     private var comparison: ProgressPhoto? { store.comparison(for: current) }
     private var canCheckIn: Bool { store.canCheckIn(current) }
+    /// Subscribers get every check-in; everyone gets the starting-point one for their very first photo.
+    private var hasAccess: Bool { subscriptions.isEntitled || store.isFreeStartingCheckIn(current) }
+
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
+    }
 
     var body: some View {
         ScrollView {
@@ -38,7 +46,7 @@ struct CheckInView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { dismiss() } label: { Image(systemName: "xmark") }
+                Button { close() } label: { Image(systemName: "xmark") }
                     .accessibilityLabel("Close")
             }
             if store.weekCheckIn(for: current) != nil {
@@ -91,7 +99,7 @@ struct CheckInView: View {
         } else if !canCheckIn {
             card(title: "Baseline saved", symbol: "flag.fill",
                  text: "This is the starting point for this pose. Your check-in compares against it next week.")
-        } else if !subscriptions.isEntitled {
+        } else if !hasAccess {
             LockedFeatureCard(title: "AI check-in",
                               detail: "Your photo is saved. Subscribe for honest feedback on what's changing each week.",
                               symbol: "text.bubble.fill")
@@ -156,7 +164,7 @@ struct CheckInView: View {
 
     @ViewBuilder private var footer: some View {
         VStack(spacing: 8) {
-            if current.checkIn == nil, canCheckIn, subscriptions.isEntitled, store.profile.aiConsent == nil {
+            if current.checkIn == nil, canCheckIn, hasAccess, store.profile.aiConsent == nil {
                 Link("Read the privacy policy", destination: Backend.privacyURL)
                     .font(.footnote)
                     .frame(minHeight: 32)
@@ -167,7 +175,7 @@ struct CheckInView: View {
                 .buttonStyle(.primary)
                 Button("Not now") {
                     store.profile.aiConsent = false
-                    dismiss()
+                    close()
                 }
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Theme.secondaryText)
@@ -177,7 +185,7 @@ struct CheckInView: View {
             } else if case .failed(_, _, true) = phase {
                 Button("Try again") { Task { await run() } }.buttonStyle(.primary)
             } else {
-                Button("Done") { dismiss() }
+                Button(onClose == nil ? "Done" : "Continue") { close() }
                     .buttonStyle(.primary)
                     .disabled(phase == .loading)
             }
@@ -204,7 +212,7 @@ struct CheckInView: View {
     }
 
     private func startIfAllowed() async {
-        guard current.checkIn == nil, canCheckIn, subscriptions.isEntitled, store.profile.aiConsent == true else { return }
+        guard current.checkIn == nil, canCheckIn, hasAccess, store.profile.aiConsent == true else { return }
         await run()
     }
 
@@ -243,6 +251,10 @@ struct CheckInView: View {
             phase = .failed(title: "Couldn't confirm your subscription",
                             detail: "Your photo is saved. Try Restore purchases in Settings, then try again.",
                             canRetry: true)
+        } catch CheckInError.limitReached where !subscriptions.isEntitled {
+            phase = .failed(title: "Free check-ins are busy right now",
+                            detail: "Your photo is saved and added to your timelapse. Subscribers get a check-in every week.",
+                            canRetry: false)
         } catch CheckInError.limitReached {
             phase = .failed(title: "That's enough tries for now",
                             detail: "Your photo is saved and added to your timelapse. You can get a check-in again in a few days.",

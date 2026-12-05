@@ -31,7 +31,8 @@ struct RecapView: View {
                             .accessibilityAddTraits(.isHeader)
                     }
                     if offersUpgrade, let first = photos.first, let latest = photos.last, first.id != latest.id {
-                        LockedCompare(before: first, after: latest)
+                        // Free users see their own change clearly here; the slider, check-ins and clean timelapse stay paid.
+                        sideBySide(before: first, after: latest)
                         stats(from: first.date, to: latest.date)
                     } else if let first = photos.first, let latest = photos.last, first.id != latest.id {
                         CompareSlider(before: first, after: latest,
@@ -97,6 +98,28 @@ struct RecapView: View {
             }
             .sensoryFeedback(.success, trigger: weeks)
         }
+    }
+
+    private func sideBySide(before: ProgressPhoto, after: ProgressPhoto) -> some View {
+        HStack(spacing: 6) {
+            labeled(before, label: "Week \(store.weekNumber(for: before))")
+            labeled(after, label: "Week \(store.weekNumber(for: after))")
+        }
+        .frame(maxHeight: 360)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Week \(store.weekNumber(for: before)) next to week \(store.weekNumber(for: after))")
+    }
+
+    private func labeled(_ photo: ProgressPhoto, label: String) -> some View {
+        PhotoFrame(photo: photo, maxPixels: 600)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(alignment: .bottomLeading) {
+                Text(label)
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .glassEffect(.regular, in: Capsule())
+                    .padding(8)
+            }
     }
 
     private func stats(from start: Date, to end: Date) -> some View {

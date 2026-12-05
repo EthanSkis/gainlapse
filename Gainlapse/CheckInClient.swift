@@ -17,7 +17,8 @@ enum CheckInClient {
         let week: Int
         let current: String
         let previous: String?
-        let signed_transaction: String
+        /// Left out for the free starting-point check-in.
+        let signed_transaction: String?
         /// "up", "down" or "steady" between the two photos. Never the number itself.
         let weight_trend: String?
     }
@@ -38,9 +39,9 @@ enum CheckInClient {
                 createdAt: .now, isSample: true)
         }
         guard Backend.isConfigured, let url = Backend.checkInURL else { throw CheckInError.notConfigured }
-        guard let signedTransaction = await Subscriptions.signedTransaction() else {
-            throw CheckInError.subscriptionRequired
-        }
+        // Without a subscription, the server only allows the starting-point check-in, which has no earlier photo.
+        let signedTransaction = await Subscriptions.signedTransaction()
+        if signedTransaction == nil && previous != nil { throw CheckInError.subscriptionRequired }
 
         let body = await Task.detached(priority: .userInitiated) {
             RequestBody(goal: goal.rawValue, pose: pose.rawValue, week: week,

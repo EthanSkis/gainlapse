@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Camera, then review, then check-in. During onboarding it ends at the saved photo, which leads to the paywall.
+/// Camera, then review, then check-in. During onboarding it goes camera, starting stats, then the free
+/// starting-point check-in, and closing that leads to the paywall.
 struct CaptureFlow: View {
     let isOnboarding: Bool
     var initialPose: Pose?
@@ -13,6 +14,8 @@ struct CaptureFlow: View {
     @State private var pose: Pose = .front
     @State private var savedPhoto: ProgressPhoto?
     @State private var showsStartingStats = false
+    /// Set once starting stats are done, so a retake from the check-in goes straight back to it.
+    @State private var startingStatsDone = false
     @State private var saveFailed = false
     @State private var confirmReplace = false
     @State private var retakeRequested = false
@@ -23,17 +26,24 @@ struct CaptureFlow: View {
         Group {
             if showsStartingStats {
                 StartingStatsView {
-                    store.profile.onboardingDone = true
-                    dismiss()
+                    startingStatsDone = true
+                    if let firstSaved {
+                        withAnimation(.smooth) {
+                            showsStartingStats = false
+                            savedPhoto = firstSaved
+                        }
+                    } else {
+                        endOnboarding()
+                    }
                 }
             } else if let savedPhoto {
                 NavigationStack {
-                    CheckInView(photo: savedPhoto) { retakePose in
+                    CheckInView(photo: savedPhoto, onRetake: { retakePose in
                         pose = retakePose
                         retakeRequested = true
                         captured = nil
                         self.savedPhoto = nil
-                    }
+                    }, onClose: isOnboarding ? { endOnboarding() } : nil)
                 }
             } else if let captured {
                 review(captured)
@@ -105,10 +115,19 @@ struct CaptureFlow: View {
     private func finish(with first: ProgressPhoto) {
         store.clearDraft()
         if isOnboarding {
-            withAnimation(.smooth) { showsStartingStats = true }
+            firstSaved = first
+            withAnimation(.smooth) {
+                if startingStatsDone { savedPhoto = first } else { showsStartingStats = true }
+            }
         } else {
             withAnimation(.smooth) { savedPhoto = first }
         }
+    }
+
+    /// Closing the onboarding check-in opens the paywall, which can point back to it.
+    private func endOnboarding() {
+        store.profile.onboardingDone = true
+        dismiss()
     }
 
     private func use(_ image: UIImage) {
@@ -125,7 +144,8 @@ struct CaptureFlow: View {
             let photo = try store.addPhoto(image, pose: pose)
             store.clearDraft()
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            let first = firstSaved ?? photo
+            // A retake from the check-in replaces the photo it was about, so the new one is what the check-in shows.
+            let first = retakeRequested ? photo : (firstSaved ?? photo)
             // Moves on to the next angle they track, unless this was a retake of one photo.
             if !isRetake, !retakeRequested, let next = store.missingTrackedPosesThisWeek.first {
                 firstSaved = first
